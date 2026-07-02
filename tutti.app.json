@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "tutti.app.manifest.v1",
+  "appId": "windows-app-launcher",
+  "version": "0.1.0",
+  "name": "Windows App Launcher",
+  "description": "Launch and manage Windows applications through Wine from Tutti.",
+  "icon": {
+    "type": "asset",
+    "src": "icon.svg"
+  },
+  "runtime": {
+    "bootstrap": "bootstrap.sh",
+    "healthcheckPath": "/healthz",
+    "profile": "node-static"
+  },
+  "window": {
+    "minWidth": 860,
+    "minHeight": 620
+  },
+  "authors": [
+    {
+      "name": "superche"
+    }
+  ],
+  "tags": ["tools", "windows", "wine"]
+}

@@ -1,0 +1,15 @@
+#!/bin/sh
+set -eu
+
+: "${TUTTI_APP_HOST:?TUTTI_APP_HOST is required}"
+: "${TUTTI_APP_PORT:?TUTTI_APP_PORT is required}"
+: "${TUTTI_APP_NODE:?TUTTI_APP_NODE is required}"
+: "${TUTTI_APP_PACKAGE_DIR:?TUTTI_APP_PACKAGE_DIR is required}"
+
+PROJECT_ROOT="$(cd "$TUTTI_APP_PACKAGE_DIR/../.." && pwd)"
+SOURCE_PACKAGE_DIR="$PROJECT_ROOT/package"
+
+export WINDOWS_APP_LAUNCHER_PACKAGE_DIR="$SOURCE_PACKAGE_DIR"
+
+cd "$PROJECT_ROOT"
+exec "$TUTTI_APP_NODE" "$SOURCE_PACKAGE_DIR/server.js"

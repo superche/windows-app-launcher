@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Windows App Launcher">
+  <rect width="128" height="128" rx="24" fill="#111827"/>
+  <path d="M24 31.5 58.5 26v35H24V31.5Z" fill="#38bdf8"/>
+  <path d="M64.5 25 104 18.5V61H64.5V25Z" fill="#22c55e"/>
+  <path d="M24 67h34.5v35L24 96.5V67Z" fill="#f97316"/>
+  <path d="M64.5 67H104v42.5L64.5 103V67Z" fill="#eab308"/>
+  <path d="M21 20h86v91H21V20Zm6 6v79h74V26H27Z" fill="#f9fafb" opacity=".18"/>
+</svg>
