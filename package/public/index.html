@@ -49,7 +49,7 @@
             </span>
           </label>
           <label class="span-2">
-            Working directory
+            <span class="label-text">Working directory</span>
             <span class="field-help">
               Optional. Defaults to the executable's folder; useful when the app
               expects assets beside the .exe.
@@ -65,14 +65,14 @@
             <summary>Advanced options</summary>
             <div class="advanced-grid">
               <label>
-                Wine command
+                <span class="label-text">Wine command</span>
                 <span class="field-help">
                   Optional. Use a custom Wine binary; leave as wine for PATH lookup.
                 </span>
                 <input name="wineCommand" autocomplete="off" placeholder="wine" />
               </label>
               <label>
-                Wine prefix path
+                <span class="label-text">Wine prefix path</span>
                 <span class="field-help">
                   Optional. Leave empty to use Wine's default prefix, usually ~/.wine.
                 </span>
@@ -84,14 +84,14 @@
                 </span>
               </label>
               <label class="span-2">
-                Arguments
+                <span class="label-text">Arguments</span>
                 <span class="field-help">
                   Optional command-line flags passed after the .exe path.
                 </span>
                 <input name="arguments" autocomplete="off" placeholder="-windowed -width 1280 -height 720" />
               </label>
               <label class="span-2">
-                Environment
+                <span class="label-text">Environment</span>
                 <span class="field-help">
                   Optional KEY=value lines merged into the Wine process environment.
                 </span>
