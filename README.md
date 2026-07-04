@@ -11,8 +11,10 @@ This is a phase-one proof of concept:
 - Tutti hosts the launcher UI.
 - The app stores Wine profiles in the Tutti app data directory.
 - The app starts native Wine windows for manual operation.
-- The app can open Tutti's built-in Codex or Claude Code chat with a Wine
-  installation prompt when Wine is missing.
+- When Wine is missing, the app can open Tutti terminal with the Homebrew
+  install command prefilled for the user to review and run.
+- The log panel can open Tutti's built-in Codex or Claude Code chat with the
+  selected profile and session log prefilled.
 - AI desktop control, VM management, embedded Windows rendering, and
   daemon-level Windows runtime APIs are intentionally out of scope.
 
@@ -136,8 +138,9 @@ Windows App Launcher 是一个个人 Tutti workspace app，用 Wine 启动 Windo
 - Tutti 托管启动器 UI。
 - app 把 Wine profile 存在 Tutti app data 目录。
 - app 启动原生 Wine 窗口，先支持人工操作。
-- Wine 缺失时，app 可以打开 Tutti 内置 Codex 或 Claude Code 对话，并自动带上
-  安装 Wine 的提示词。
+- Wine 缺失时，app 可以打开 Tutti terminal，并预填 Homebrew 安装命令，等待用户确认执行。
+- 日志区域可以打开 Tutti 内置 Codex 或 Claude Code 对话，并自动带上选中的
+  profile 和 session 日志。
 - AI 桌面控制、VM 管理、Windows 画面嵌入、Tutti daemon 级 Windows runtime
   API 暂不在这个包里实现。
 

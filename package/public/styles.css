@@ -140,6 +140,13 @@ p,
   flex-wrap: wrap;
 }
 
+.log-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
 .panel,
 .sessions,
 .log-panel {
@@ -418,6 +425,10 @@ textarea {
   .inline-help-actions {
     display: flex;
     margin: 8px 0 0;
+  }
+
+  .log-actions {
+    justify-content: flex-start;
   }
 
   .panel {

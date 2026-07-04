@@ -34,9 +34,12 @@ prototype, not a computer-use agent runtime.
 - Do not run package installs from `bootstrap.sh`.
 - Do not write runtime state into `package/` or `.tutti/dev-app/`.
 - Do not implement AI control in this repository by shelling out to Codex or
-  Claude. Use Tutti's existing `agent-chat` bridge only for user help prompts.
-- Do not assume Wine is bundled. The phase-one app checks Wine and asks the user
-  or Tutti agent to install it on the host.
+  Claude.
+- Use Tutti's `agent-chat` bridge only for user-initiated help handoffs, such
+  as sending selected session logs to a built-in agent.
+- Do not assume Wine is bundled. The phase-one app checks Wine and can open
+  Tutti terminal with a Homebrew install command prefilled for the user to
+  review and run on the host.
 
 ### Local Checks
 
@@ -87,9 +90,11 @@ computer-use agent runtime。
 
 - 不要在 `bootstrap.sh` 里安装依赖。
 - 不要把运行时状态写入 `package/` 或 `.tutti/dev-app/`。
-- 不要在这个仓库里通过 shell 调 Codex/Claude 实现 AI 控制。这里只通过 Tutti
-  现有 `agent-chat` bridge 给用户打开帮助 prompt。
-- 不假设 Wine 已内置。阶段一只检查 Wine，并引导用户或 Tutti agent 在宿主机安装。
+- 不要在这个仓库里通过 shell 调 Codex/Claude 实现 AI 控制。
+- 只在用户主动求助时使用 Tutti 的 `agent-chat` bridge，例如把选中的 session
+  日志交给内置 agent。
+- 不假设 Wine 已内置。阶段一只检查 Wine，并可以打开 Tutti terminal，预填
+  Homebrew 安装命令，等待用户在宿主机确认执行。
 
 ### 本地检查
 

@@ -3,6 +3,7 @@ const state = {
   sessions: [],
   selectedProfileId: null,
   selectedSessionId: null,
+  selectedSessionLogText: "",
   lastWineFailure: null
 };
 
@@ -18,6 +19,7 @@ const el = {
   sessionList: document.querySelector("#sessionList"),
   refreshSessions: document.querySelector("#refreshSessions"),
   logTitle: document.querySelector("#logTitle"),
+  logActions: document.querySelector("#logActions"),
   logOutput: document.querySelector("#logOutput")
 };
 
@@ -53,6 +55,10 @@ function selectedProfile() {
   return state.profiles.find((profile) => profile.id === state.selectedProfileId) || null;
 }
 
+function selectedSession() {
+  return state.sessions.find((session) => session.id === state.selectedSessionId) || null;
+}
+
 function profileFormElement(name) {
   return el.profileForm.elements[name];
 }
@@ -61,6 +67,7 @@ function render() {
   renderProfiles();
   renderForm();
   renderSessions();
+  renderLogActions();
 }
 
 function renderProfiles() {
@@ -186,8 +193,7 @@ function wineFailureStatusHtml(wine) {
   ].filter(Boolean);
   return `${lines.join("<br>")}
     <span class="inline-help-actions">
-      <button class="button compact" data-agent-help="wine" data-provider="codex" type="button">Ask Codex</button>
-      <button class="button compact" data-agent-help="wine" data-provider="claude-code" type="button">Ask Claude Code</button>
+      <button class="button compact" data-wine-install-terminal type="button">Open Tutti Terminal</button>
     </span>`;
 }
 
@@ -241,50 +247,102 @@ async function pickProfilePath(fieldName) {
 async function showLog(sessionId) {
   const result = await api(`/api/sessions/${sessionId}/logs`);
   state.selectedSessionId = sessionId;
+  state.selectedSessionLogText = result.text || "";
+  if (result.session) {
+    upsertSession(result.session);
+    renderSessions();
+  }
   el.logTitle.textContent = sessionId;
-  el.logOutput.textContent = result.text || "No log output.";
+  el.logOutput.textContent = state.selectedSessionLogText || "No log output.";
+  renderLogActions();
 }
 
-async function openAgentWineHelp(provider) {
-  const workspace = window.tuttiExternal?.workspace;
-  if (typeof workspace?.openFeature !== "function") {
-    el.profileStatus.insertAdjacentHTML(
-      "beforeend",
-      "<br>Open this app inside Tutti Desktop to ask an agent for Wine installation help."
-    );
+function upsertSession(session) {
+  const index = state.sessions.findIndex((candidate) => candidate.id === session.id);
+  if (index >= 0) {
+    state.sessions[index] = session;
     return;
   }
+  state.sessions.unshift(session);
+}
 
+function renderLogActions() {
+  el.logActions.innerHTML = `
+    <button class="button compact" data-agent-log-help data-provider="codex" type="button">Ask Codex</button>
+    <button class="button compact" data-agent-log-help data-provider="claude-code" type="button">Ask Claude Code</button>
+  `;
+}
+
+async function openWineInstallTerminal() {
+  const workspace = window.tuttiExternal?.workspace;
+  const command =
+    state.lastWineFailure?.installCommand || "brew install --cask wine-stable";
+  if (typeof workspace?.openFeature !== "function") {
+    throw new Error(
+      "Open this app inside Tutti Desktop to open a Tutti terminal."
+    );
+  }
+  await workspace.openFeature({
+    feature: "terminal",
+    initialInput: command
+  });
+  el.profileStatus.insertAdjacentHTML(
+    "beforeend",
+    `<br>Opened Tutti terminal with this command ready to run: ${escapeHtml(command)}`
+  );
+}
+
+async function openAgentLogHelp(provider) {
+  const workspace = window.tuttiExternal?.workspace;
+  if (typeof workspace?.openFeature !== "function") {
+    throw new Error(
+      "Open this app inside Tutti Desktop to ask an agent for session log help."
+    );
+  }
   await workspace.openFeature({
     feature: "agent-chat",
     provider,
-    draftPrompt: buildWineInstallPrompt()
+    draftPrompt: buildSessionLogPrompt()
   });
 }
 
-function buildWineInstallPrompt() {
-  const profile = selectedProfile();
-  const wine = state.lastWineFailure || {};
+function buildSessionLogPrompt() {
+  const session = selectedSession();
+  const profile =
+    state.profiles.find((candidate) => candidate.id === session?.profileId) ||
+    selectedProfile();
+  const logText = state.selectedSessionLogText || "No log output was captured.";
   const lines = [
-    "Help me install and verify Wine for the Tutti Windows App Launcher.",
+    "Help me analyze this Windows app session log from the Tutti Windows App Launcher.",
     "",
     "Context:",
     "- The launcher runs Windows .exe files through Wine.",
-    `- Selected profile: ${profile?.name || "None"}`,
-    `- Wine command configured in the profile: ${profile?.wineCommand || "wine"}`,
-    `- Wine check message: ${wine.userMessage || "Wine check failed."}`,
-    `- Install hint shown by the app: ${wine.installHint || "No install hint available."}`,
-    `- Raw error detail: ${wine.error || "No raw error detail."}`,
+    `- Session ID: ${session?.id || "No session selected"}`,
+    `- Session status: ${session?.status || "No session selected"}`,
+    `- Last error: ${session?.lastError || "No lastError recorded."}`,
+    `- Profile: ${profile?.name || session?.profileName || "Unknown"}`,
+    `- Executable path: ${profile?.exePath || "Unknown"}`,
+    `- Working directory: ${profile?.workingDirectory || "Auto / executable folder"}`,
+    `- Wine command: ${profile?.wineCommand || "wine"}`,
+    `- Wine prefix path: ${profile?.winePrefixPath || "Wine default"}`,
+    `- Arguments: ${(profile?.arguments || []).join(" ") || "None"}`,
     "",
-    "Please:",
-    "1. Confirm the host OS and whether Homebrew is available.",
-    "2. Install Wine using the safest current approach for this machine. On macOS, prefer `brew install --cask wine-stable` when it is still supported.",
-    "3. Verify `wine --version` works from the shell.",
-    "4. Tell me to reload this Tutti app and run Check Wine again.",
+    "Launch log:",
+    "````text",
+    limitPromptLog(logText),
+    "````",
     "",
-    "Do not modify the Windows App Launcher source code unless I explicitly ask."
+    "Please summarize what happened, call out any errors or risks, and tell me exactly what to change in the profile, Wine setup, prefix, files, or command line if anything needs fixing. Do not modify this launcher source code unless I explicitly ask."
   ];
   return lines.join("\n");
+}
+
+function limitPromptLog(text) {
+  const limit = 12000;
+  if (text.length <= limit) {
+    return text;
+  }
+  return `${text.slice(0, 4000)}\n\n... log truncated ...\n\n${text.slice(-8000)}`;
 }
 
 function escapeHtml(value) {
@@ -377,12 +435,21 @@ el.refreshSessions.addEventListener("click", load);
 
 el.profileStatus.addEventListener("click", (event) => {
   if (!(event.target instanceof Element)) return;
-  const button = event.target.closest("[data-agent-help='wine']");
+  const button = event.target.closest("[data-wine-install-terminal]");
+  if (!(button instanceof HTMLButtonElement)) return;
+  openWineInstallTerminal().catch((error) => {
+    el.profileStatus.insertAdjacentHTML("beforeend", `<br>${escapeHtml(error.message)}`);
+  });
+});
+
+el.logActions.addEventListener("click", (event) => {
+  if (!(event.target instanceof Element)) return;
+  const button = event.target.closest("[data-agent-log-help]");
   if (!(button instanceof HTMLButtonElement)) return;
   const provider = button.dataset.provider;
   if (provider !== "codex" && provider !== "claude-code") return;
-  openAgentWineHelp(provider).catch((error) => {
-    el.profileStatus.insertAdjacentHTML("beforeend", `<br>${escapeHtml(error.message)}`);
+  openAgentLogHelp(provider).catch((error) => {
+    el.logTitle.textContent = error.message;
   });
 });
 

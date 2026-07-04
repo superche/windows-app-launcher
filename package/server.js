@@ -18,6 +18,7 @@ const RUNTIME_DIR = requiredDir("TUTTI_APP_RUNTIME_DIR");
 const PUBLIC_DIR = path.join(PACKAGE_DIR, "public");
 const PROFILES_PATH = path.join(DATA_DIR, "profiles.json");
 const SESSION_LOG_DIR = path.join(LOG_DIR, "windows-app-sessions");
+const WINE_INSTALL_COMMAND = "brew install --cask wine-stable";
 const sessions = new Map();
 
 function requiredDir(name) {
@@ -338,7 +339,8 @@ function wineDiagnostics() {
       result.status === 0
         ? `Wine is available: ${stdout.trim()}`
         : "Wine is not installed or is not on PATH. Install Wine, then reload this app and check again.",
-    installHint: "macOS Homebrew: brew install --cask wine-stable"
+    installCommand: WINE_INSTALL_COMMAND,
+    installHint: `macOS Homebrew: ${WINE_INSTALL_COMMAND}`
   };
 }
 
@@ -484,7 +486,7 @@ async function route(request, response) {
     } catch {
       text = "";
     }
-    return sendJson(response, 200, { text });
+    return sendJson(response, 200, { session: snapshotSession(session), text });
   }
   if (request.method === "POST" && pathname === "/api/diagnostics/wine") {
     return sendJson(response, 200, { wine: wineDiagnostics() });
